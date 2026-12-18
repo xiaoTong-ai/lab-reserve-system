@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>智能实验室预约系统 · 功能开发计划</title>
+  <style>
+    :root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#193043;background:#edf2f5;line-height:1.8}*{box-sizing:border-box}body{margin:0}header{background:#142f43;color:white;padding:64px max(6vw,24px) 48px}header small{color:#8ed8ce}h1{font-size:clamp(28px,4vw,44px);margin:12px 0}header p{max-width:780px;color:#cfdae3}main{max-width:1120px;margin:32px auto;padding:0 24px 60px}section{background:white;padding:28px 32px;margin:20px 0;border:1px solid #dce5eb;border-radius:12px}h2{margin:0 0 16px;font-size:23px}h3{font-size:17px}p{margin:8px 0}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:14px 12px;border-bottom:1px solid #e4ebef;text-align:left;vertical-align:top}th{background:#f1f6f8}a{color:#087b70}li{margin:8px 0}.note{border-left:4px solid #178879;padding:12px 18px;background:#edf9f6}.scroll{overflow:auto}.phase{color:#087b70;font-weight:bold}button{padding:10px 18px;border:0;border-radius:6px;background:#148474;color:white;cursor:pointer}footer{color:#647788;font-size:13px}@media(max-width:600px){section{padding:20px}main{padding:0 14px 30px}td,th{min-width:130px}}@media print{body{background:white}header{padding:20px;color:#142f43;background:white}header p,header small{color:#456}section{break-inside:avoid}button{display:none}main{margin:0;max-width:none}}
+  </style>
+</head>
+<body>
+<header><small>项目路线与原型验收</small><h1>智能实验室预约系统<br>功能开发计划</h1><p>以 README 为需求依据，从可操作的界面原型开始，依次完成全栈业务、TypeScript 重构与 Agent。每个阶段均交付可以运行、验证和解释的小成果。</p><button onclick="window.print()">打印 / 保存为 PDF</button></header>
+<main>
+<section><h2>本次交付：先验证流程</h2><p>提供纯前端 Demo，包含学生与管理员视角，使用模拟资源和浏览器本地存储；无需数据库、服务器或模型密钥。AI 使用确定性的模拟流程，不代表真实模型能力。</p><p><a href="frontend-demo.html">打开独立前端 Demo</a> · <a href="https://github.com/wzy654/lab-agent" target="_blank" rel="noopener">参考项目 lab-agent</a></p><p class="note">原型中的身份切换仅用于体验，不能作为正式系统的身份认证。真实权限、资源冲突、事务与数据校验将在后端阶段实现。</p></section>
+<section><h2>原型功能与检查清单</h2><div class="scroll"><table><thead><tr><th>模块</th><th>可体验的操作</th><th>检查重点</th></tr></thead><tbody>
+<tr><td>实验室与设备</td><td>名称搜索、资源类型筛选、状态筛选、查看详情</td><td>位置、容量、设备数量、开放时间是否足够支撑选择</td></tr>
+<tr><td>预约</td><td>选择资源、日期、固定时段、填写用途、确认提交</td><td>维护资源不可约；过去时段不可约；占用时段禁选；冲突反馈明确</td></tr>
+<tr><td>我的预约</td><td>按状态筛选、查看详情、取消待审核预约</td><td>待审核、通过、拒绝、取消清楚可辨；取消前再次确认</td></tr>
+<tr><td>管理员审核</td><td>查看申请、通过、填写原因后拒绝</td><td>仅待审核可处理，学生视角同步更新结果</td></tr>
+<tr><td>AI 助手</td><td>规则问答、查空闲、预约草稿、补充日期与时段、确认后提交</td><td>模拟过程可见；写入前展示完整摘要；使用同一份资源与预约数据</td></tr>
+<tr><td>演示数据</td><td>刷新保留操作、重置演示数据</td><td>有明确模拟标识，不误认为已完成真实预约</td></tr>
+</tbody></table></div></section>
+<section><h2>业务规则：第一版约定</h2><ul><li>所有时刻按本地演示日期展示，时段采用 08:00–10:00、10:00–12:00、14:00–16:00、16:00–18:00；正式版统一使用 Asia/Shanghai。</li><li>待审核、已通过均占用资源；已拒绝、已取消释放资源。仅待审核可由学生自行取消。</li><li>整间实验室预约与其内部任意设备的同一时段预约冲突；设备预约与整间实验室或同一设备冲突。</li><li>原型每条设备资源表示一台可独立预约的设备；多个设备之间可并行预约。设备库存与批量数量预约后续再设计。</li><li>提交预约必须填写用途；结束时间必须晚于开始时间。管理员拒绝必须填写原因。</li><li>AI 的“确认提交”与普通预约调用相同的前端校验逻辑；正式版改为共用后端业务服务。</li></ul></section>
+<section><h2>逐步开发路线</h2><div class="scroll"><table><thead><tr><th>阶段</th><th>开发内容</th><th>必要学习点</th><th>验收成果</th></tr></thead><tbody>
+<tr><td class="phase">0 · 原型验证</td><td>当前 HTML 计划、Vue JS Demo、流程评审；确认业务约定</td><td>页面、组件、事件、响应式状态</td><td>完整体验一次申请 → 审核 → 查看结果</td></tr>
+<tr><td class="phase">1 · 版本与环境</td><td>Git、.gitignore、GitHub 远程仓库；前后端运行环境</td><td>提交、差异、推送、虚拟环境、依赖</td><td>首次安全提交与推送；保留原型版本</td></tr>
+<tr><td class="phase">2 · 联调与存储</td><td>FastAPI 健康接口、实验室列表、Axios 联调、MySQL + SQLAlchemy + 迁移</td><td>HTTP、JSON、跨域、表和主键、数据库会话</td><td>页面显示数据库数据，重启不丢失</td></tr>
+<tr><td class="phase">3 · 身份与权限</td><td>登录、密码哈希、JWT、学生 / 管理员权限</td><td>认证与授权、请求头、运行时校验</td><td>未登录不能预约，学生不能审核</td></tr>
+<tr><td class="phase">4 · 预约业务</td><td>实验室与设备、空闲查询、提交、列表、取消、审核；错误提示</td><td>关联查询、状态机、事务、并发冲突与幂等</td><td>双人同时抢同资源不会双重预约；权限与状态用例通过</td></tr>
+<tr><td class="phase">5 · TS 重构</td><td>保留稳定版本；逐步迁移实体类型、API、组件与页面</td><td>类型、接口、联合类型、空值处理</td><td>类型检查通过，核心业务行为保持一致</td></tr>
+<tr><td class="phase">6 · 模型与工具</td><td>后端接入 DeepSeek、基础聊天、只读工具查询空闲</td><td>消息、上下文、Tool Calling、超时与失败处理</td><td>实时回答来自业务服务，密钥仅在后端</td></tr>
+<tr><td class="phase">7 · RAG</td><td>规则文档切分、Embedding、ChromaDB、引用与无依据回答</td><td>向量、检索、上下文、检索评估</td><td>规则回答可追溯；无依据时明确说明</td></tr>
+<tr><td class="phase">8 · LangGraph</td><td>意图、澄清、查空闲、草稿确认、中断恢复、提交</td><td>状态、节点、条件边、持久化、用户隔离</td><td>明确确认后提交；恢复 / 重试不重复写入</td></tr>
+<tr><td class="phase">9 · SSE 与交付</td><td>流式文字和工具事件、断连处理、日志、部署与文档</td><td>事件流、取消请求、环境配置、回归验证</td><td>按文档启动，完成全栈与 Agent 演示</td></tr>
+</tbody></table></div></section>
+<section><h2>每次开发的学习节奏</h2><p>一个小目标 → 解释本次必要概念 → 阅读少量参考代码 → 小步实现 → 亲自运行 → 追踪数据流 → 独立修改一个细节 → Git 提交并推送。</p><p>按可验收功能推进，不预设硬性天数。原型属于可替换的体验代码，正式开发时逐步提取组件和 API，避免一次引入全部技术栈。</p></section>
+<section><h2>范围与后续扩展</h2><p>原型不实现真实登录、数据库、网络权限、模型调用、并发事务、上传、通知和部署。后续可根据评审加入设备批量库存、预约额度、审批通知和统计报表。</p><p>Git 从正式开发第一步持续使用；每个可运行的小功能单独提交，检查差异后推送。密钥、.env、数据库文件、node_modules 不进入仓库。</p></section>
+<footer>依据：本项目 README.md 与已确认的学习约定。参考实现用于拆解学习，确认机制、重试与并发逻辑单独设计和验证。</footer>
+</main></body></html>
