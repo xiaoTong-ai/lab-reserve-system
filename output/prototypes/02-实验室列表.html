@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>阶段 02 · 实验室列表原型</title>
+    <style>
+      :root {
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+        color: #223e50;
+        background: #f3f7fa;
+        line-height: 1.7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #398d80;
+        outline-offset: 3px;
+      }
+      header {
+        background: #17364a;
+        color: #fff;
+        padding: 20px max(24px, calc((100vw - 1080px) / 2));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      header strong {
+        font-size: 20px;
+      }
+      header span {
+        font-size: 12px;
+        color: #b7d7d4;
+      }
+      main {
+        max-width: 1128px;
+        padding: 44px 24px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 10px;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      p {
+        color: #6e8391;
+        font-size: 14px;
+      }
+      .scope {
+        margin: 24px 0;
+        padding: 14px 18px;
+        border-left: 3px solid #258c78;
+        background: #e7f3ef;
+        font-size: 13px;
+        color: #477669;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        background: white;
+        padding: 18px;
+        border: 1px solid #dce6ec;
+        border-radius: 8px;
+      }
+      .toolbar input[type="search"] {
+        width: 390px;
+        max-width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #d5e1e7;
+        border-radius: 5px;
+        background: #fbfdfd;
+      }
+      .toolbar label {
+        font-size: 13px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .count {
+        font-size: 12px;
+        color: #7d929e;
+        margin: 18px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .card {
+        border: 1px solid #dae5eb;
+        border-radius: 10px;
+        background: white;
+        overflow: hidden;
+      }
+      .scene {
+        height: 105px;
+        background: #d9e8ee;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px;
+      }
+      .scene span {
+        font-size: 34px;
+        color: #6d95a5;
+      }
+      .scene small {
+        font-size: 11px;
+        letter-spacing: 1px;
+        color: #627f8d;
+      }
+      .card:nth-child(2) .scene {
+        background: #dfebe1;
+      }
+      .card:nth-child(3) .scene {
+        background: #e5e7ed;
+      }
+      .content {
+        padding: 22px;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .title h2 {
+        font-size: 17px;
+      }
+      .badge {
+        font-size: 11px;
+        white-space: nowrap;
+        border-radius: 4px;
+        padding: 3px 7px;
+        background: #e6f5ee;
+        color: #287c62;
+      }
+      .badge.closed {
+        background: #f5f0e4;
+        color: #927333;
+      }
+      .meta {
+        font-size: 13px;
+        color: #7d8f9b;
+        margin: 12px 0 15px;
+      }
+      .desc {
+        font-size: 12px;
+        line-height: 1.9;
+        min-height: 70px;
+      }
+      .actions {
+        border-top: 1px solid #e9eff2;
+        padding-top: 18px;
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .actions small {
+        font-size: 11px;
+        color: #8a9da9;
+      }
+      .primary {
+        background: #208774;
+        border: 0;
+        color: #fff;
+        border-radius: 5px;
+        padding: 9px 16px;
+        font-size: 12px;
+      }
+      .secondary {
+        background: white;
+        border: 1px solid #c6d8dc;
+        color: #3f7f71;
+        border-radius: 5px;
+        padding: 8px 15px;
+      }
+      .empty {
+        padding: 60px 20px;
+        text-align: center;
+        border: 1px dashed #c8d9e1;
+        border-radius: 9px;
+        background: white;
+        grid-column: 1/-1;
+      }
+      .empty h2 {
+        font-size: 19px;
+      }
+      .empty p {
+        margin: 10px 0 18px;
+      }
+      footer {
+        margin-top: 35px;
+        padding-top: 20px;
+        border-top: 1px solid #dce6ec;
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        font-size: 12px;
+        color: #8397a2;
+      }
+      footer a {
+        color: #287e70;
+      }
+      dialog {
+        width: 520px;
+        max-width: calc(100vw - 32px);
+        border: 1px solid #dae5e9;
+        border-radius: 12px;
+        padding: 26px;
+        color: #294658;
+      }
+      dialog::backdrop {
+        background: #17364a66;
+      }
+      dialog h2 {
+        font-size: 24px;
+        margin: 15px 0 9px;
+      }
+      dialog p {
+        line-height: 1.9;
+      }
+      dl {
+        font-size: 13px;
+        margin: 20px 0;
+      }
+      dl > div {
+        display: flex;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e3ebef;
+      }
+      dt {
+        color: #8298a3;
+        min-width: 70px;
+      }
+      dd {
+        margin: 0;
+      }
+      .dialog-actions {
+        text-align: right;
+        margin-top: 22px;
+      }
+      .tip {
+        font-size: 12px;
+        background: #edf5f1;
+        padding: 12px;
+        color: #5d8271;
+      }
+      .dialog-close {
+        float: right;
+        background: none;
+        border: 0;
+        font-size: 20px;
+        color: #698593;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .toolbar {
+          flex-wrap: wrap;
+          gap: 15px;
+        }
+        .toolbar input[type="search"] {
+          width: 100%;
+        }
+        main {
+          padding: 28px 18px;
+        }
+        .desc {
+          min-height: 0;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        header {
+          padding: 18px;
+        }
+        header strong {
+          font-size: 17px;
+        }
+        header span {
+          font-size: 10px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>◈ 知行实验室</strong><span>阶段 02 / 功能确认原型</span>
+    </header>
+    <main>
+      <h1>探索实验室</h1>
+      <p>了解实验空间，找到适合你研究与实践的地方。</p>
+      <div class="scope">
+        本次只确认：实验室列表、搜索、开放状态筛选与详情。预约操作将在后续功能中单独设计。
+      </div>
+      <div class="toolbar">
+        <input
+          id="search"
+          type="search"
+          placeholder="搜索实验室名称或位置"
+          aria-label="搜索实验室名称或位置"
+        /><label><input id="openOnly" type="checkbox" />仅看开放实验室</label>
+      </div>
+      <div id="count" class="count" role="status"></div>
+      <section id="list" class="grid" aria-label="实验室列表"></section>
+      <footer>
+        <span>独立交互原型 · 模拟数据 · 不连接后端</span
+        ><a href="../02-JavaScript与Vue实验室列表.md">阶段学习文档</a>
+      </footer>
+    </main>
+    <dialog id="detail" aria-labelledby="detailTitle">
+      <button class="dialog-close" id="closeX" aria-label="关闭详情">×</button
+      ><span id="detailStatus" class="badge"></span>
+      <h2 id="detailTitle"></h2>
+      <p id="detailDesc"></p>
+      <dl>
+        <div>
+          <dt>所在位置</dt>
+          <dd id="detailLocation"></dd>
+        </div>
+        <div>
+          <dt>容纳人数</dt>
+          <dd id="detailCapacity"></dd>
+        </div>
+        <div>
+          <dt>开放时间</dt>
+          <dd>08:00–12:00 / 14:00–18:00</dd>
+        </div>
+      </dl>
+      <p id="detailTip" class="tip"></p>
+      <div class="dialog-actions">
+        <button class="primary" id="close">返回列表</button>
+      </div>
+    </dialog>
+    <script>
+      const labs = [
+        {
+          id: 1,
+          name: "智能计算实验室",
+          location: "科技楼 A301",
+          capacity: 32,
+          status: "open",
+          category: "计算机",
+          description:
+            "面向机器学习、算法研究与课程实验，配备高性能工作站和协作讨论区域。",
+        },
+        {
+          id: 2,
+          name: "电子创新实验室",
+          location: "科技楼 B205",
+          capacity: 24,
+          status: "open",
+          category: "电子工程",
+          description:
+            "从电路原型到嵌入式开发，为电子设计与创新实践提供完整实验环境。",
+        },
+        {
+          id: 3,
+          name: "精密测量实验室",
+          location: "实验楼 C102",
+          capacity: 16,
+          status: "maintenance",
+          category: "基础科学",
+          description:
+            "提供精密测量与光学实验条件，目前正在进行仪器校准与环境维护。",
+        },
+      ];
+      labs.push({
+        id: 4,
+        name: "综合实践实验室",
+        location: "实验楼 D201",
+        capacity: 20,
+        status: "disabled",
+        category: "综合实践",
+        description: "因场地调整暂停使用，重新开放时间待定。",
+      });
+      const statusLabels = {
+        open: "开放",
+        maintenance: "维护中",
+        disabled: "已停用",
+      };
+      const search = document.querySelector("#search"),
+        openOnly = document.querySelector("#openOnly"),
+        list = document.querySelector("#list"),
+        detail = document.querySelector("#detail");
+      function render() {
+        const keyword = search.value.trim().toLowerCase();
+        const rows = labs.filter(
+          (lab) =>
+            (lab.name + " " + lab.location).toLowerCase().includes(keyword) &&
+            (!openOnly.checked || lab.status === "open"),
+        );
+        document.querySelector("#count").textContent =
+          `共 ${rows.length} 间实验室`;
+        list.innerHTML = "";
+        if (!rows.length) {
+          list.innerHTML =
+            '<div class="empty"><h2>没有找到匹配的实验室</h2><p>试试其他名称或位置，或清除当前筛选。</p><button class="secondary" id="reset">清除筛选</button></div>';
+          document.querySelector("#reset").onclick = () => {
+            search.value = "";
+            openOnly.checked = false;
+            render();
+            search.focus();
+          };
+          return;
+        }
+        for (const lab of rows) {
+          const article = document.createElement("article");
+          article.className = "card";
+          article.innerHTML = `<div class="scene" aria-hidden="true"><span>▦</span><small>${lab.category}</small></div><div class="content"><div class="title"><h2>${lab.name}</h2><span class="badge ${lab.status === "open" ? "" : "closed"}">${statusLabels[lab.status]}</span></div><div class="meta">${lab.location}　/　${lab.capacity} 人</div><p class="desc">${lab.description}</p><div class="actions"><small>查看空间信息</small><button class="primary">查看详情</button></div></div>`;
+          article.querySelector("button").onclick = () => showDetail(lab);
+          list.append(article);
+        }
+      }
+      function showDetail(lab) {
+        document.querySelector("#detailTitle").textContent = lab.name;
+        document.querySelector("#detailDesc").textContent = lab.description;
+        document.querySelector("#detailLocation").textContent = lab.location;
+        document.querySelector("#detailCapacity").textContent =
+          lab.capacity + " 人";
+        document.querySelector("#detailStatus").textContent =
+          statusLabels[lab.status];
+        document.querySelector("#detailStatus").className =
+          "badge " + (lab.status === "open" ? "" : "closed");
+        document.querySelector("#detailTip").textContent =
+          lab.status === "open"
+            ? "当前开放。选择时段与提交申请将在后续预约功能中实现。"
+            : lab.status === "maintenance"
+              ? "维护原因：仪器校准与环境维护，期间暂不可预约。"
+              : "停用原因：场地调整，重新开放时间待定，暂不可预约。";
+        detail.showModal();
+      }
+      search.addEventListener("input", render);
+      openOnly.addEventListener("change", render);
+      document.querySelector("#close").onclick = () => detail.close();
+      document.querySelector("#closeX").onclick = () => detail.close();
+      render();
+    </script>
+  </body>
+</html>

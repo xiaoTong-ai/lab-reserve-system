@@ -270,3 +270,134 @@ git commit -m "整理阶段学习文档与开发约定"
 `-A` 将指定范围内的新增、修改和删除都加入暂存区；这里后面列出三个明确路径，不会将其他目录一并暂存。`--` 用于分隔选项和文件路径。带上旧路径后，其删除才会保存到新版本；旧文档仍存在于早期提交中。
 
 下一步需要用户指定用于本项目的 GitHub 仓库地址，再学习 remote 和 push。参考项目 wzy654/lab-agent 不是已确认的目标仓库，不能将自己的练习推送到参考仓库。
+
+## 创建 GitHub 空仓库
+
+用户目前尚未创建本项目的 GitHub 仓库。本轮由用户在浏览器亲手创建，助手提供步骤，不代替用户创建或选择公开范围。
+
+Git 是本地版本管理工具，GitHub 是托管远程仓库的平台。创建空的远程仓库不会自动上传本地文件，也不会修改本地项目。
+
+1. 登录 GitHub，访问 https://github.com/new 。
+2. Owner 选择自己的个人账号。
+3. Repository name 建议填写 lab-reserve-system。
+4. Description 可填“智能实验室预约系统：Vue 3 + FastAPI + MySQL + LangGraph，边干边学实践项目”。
+5. Visibility：Private 表示私有，适合先自行学习；Public 表示公开，可用于展示。由用户选择，本轮推荐 Private，后续需要展示时再评估改为公开。
+6. 保持空仓库：不添加 README，不选择 .gitignore 模板，不添加 License，不使用模板生成文件。因为本地已经有代码和提交，避免让远程先产生独立的初始化提交。
+7. 其他设置保持默认，点击 Create repository。
+8. 创建后看到 Quick setup 等提示，复制 HTTPS 仓库地址，形如 https://github.com/你的用户名/lab-reserve-system.git 。
+
+不执行页面上用于新项目的 git init 或 echo 创建 README 命令；本地已有仓库。下一轮确认真实远程地址后，再讲解 git remote add origin 与 git push -u origin main。
+
+本轮验收：用户返回新仓库地址；创建与推送的完成状态分别记录，不能混淆。
+
+## 关联用户的 GitHub 仓库并首次推送
+
+用户已提供目标仓库地址：`https://github.com/xiaoTong-ai/lab-reserve-system.git`。本节由用户亲手执行，提供地址不代表本地已经关联或完成推送。
+
+在项目根目录执行：
+
+```powershell
+git remote add origin https://github.com/xiaoTong-ai/lab-reserve-system.git
+git remote -v
+```
+
+`remote` 表示管理远程仓库；`add` 添加配置；`origin` 是为这个远程地址起的常用别名，并非固定语法要求。添加关联只修改本地 Git 配置，不会上传代码。
+
+预期 git remote -v 显示同一地址的 fetch 和 push 两行，分别代表拉取与推送的用途，不是创建了两个仓库。
+
+核对地址后执行：
+
+```powershell
+git push -u origin main
+```
+
+`push` 将本地 main 分支上远程尚无的提交发送到 origin；`-u` 为本地 main 设置上游跟踪关系，后续通常可直接 git push。推送只包含已提交历史，不会上传尚未提交的新文件或工作区修改；历史版本也会随推送进入远程，不仅是最新文件快照。
+
+如出现浏览器认证，由用户本人完成登录与正常授权，不把密码、令牌或验证码发给助手。完成后回终端查看结果。GitHub HTTPS Git 操作不能简单用账户密码代替受支持的凭据认证。
+
+首次推送常见输出包括 `[new branch] main -> main` 和设置跟踪关系的提示。验收方式：终端无错误、GitHub 页面刷新可见 README 和文件、git branch -vv 可见 main 跟踪 origin/main。看到 ahead/behind 或错误时应具体检查，不强制推送。
+
+下一步等待用户执行反馈；若报 origin 已存在或远程已有独立提交，先查看 git remote -v 和错误，不重复初始化，不使用 git push --force。
+
+## 首次推送已完成
+
+用户已反馈三条命令的完整输出：远程 origin 指向 `https://github.com/xiaoTong-ai/lab-reserve-system.git`，git push 成功显示 `[new branch] main -> main` 与 `branch 'main' set up to track 'origin/main'`。
+
+- `[new branch] main -> main`：将本地 main 分支成功推送到远程，并在远程建立 main 分支。
+- 跟踪关系提示：本地 main 已设置上游为 origin/main，后续通常可直接 git push。
+- Enumerating / Counting / Compressing / Writing objects：Git 在枚举、统计、压缩和传输内部对象，属于正常过程。55 个对象不等于 55 个文件。
+- origin 是远程仓库别名；origin/main 是本地记录的远程 main 分支状态，通常随 fetch 或 push 更新，并非实时联网视图。
+
+可由用户刷新 GitHub 仓库页面，确认文件与 README 展示。根据终端输出可确认推送成功，不将网页显示验证记录为已经完成。
+
+### 后续日常循环
+
+```powershell
+git status
+git diff
+git add 明确的文件路径
+git diff --cached
+git commit -m "说明这次修改的目的"
+git push
+```
+
+关联 origin 与设置上游属于初次配置，不需每次重复。git commit 保存到本地，git push 同步已经提交的历史。修改阶段文档后也需提交再推送才能同步；本轮补充的说明仍属于新的工作区修改，不能认为已经包含在刚完成的推送中。
+
+本阶段 Git 基础操作链路已完成：查看状态、查看差异、指定文件暂存、本地提交、查看历史、关联远程与首次推送。并未据此认定所有 Git 知识已掌握。后续遇到分支、冲突与回退时继续结合任务学习。
+
+下一阶段拟定为 JavaScript 与 Vue 实验室列表：先确认独立原型的具体范围，再进行正式源码修改。Docker 在数据库阶段进入实际操作；本轮没有新增功能代码。
+
+## 学习问答：SSH 与功能分支
+
+### 推送必须使用 SSH 吗？
+
+不需要。SSH（Secure Shell）是一种安全连接与身份认证协议。GitHub 支持通过 HTTPS 或 SSH 访问仓库，两者都可用于安全传输 Git 数据。
+
+本项目 origin 使用 HTTPS：`https://github.com/xiaoTong-ai/lab-reserve-system.git`，已成功推送。若使用 SSH，常见地址为 `git@github.com:xiaoTong-ai/lab-reserve-system.git`。更换访问方式不等于更换仓库，也不影响已有提交。
+
+HTTPS 一般通过凭据管理器的浏览器登录或令牌等方式认证；SSH 通常用密钥对，公钥配置在 GitHub、私钥保存在本机。没有手动输入密码不表示没有认证，可能已有凭据被复用。本轮未检查认证机制，不断言用户实际使用了哪种凭据工具。当前无需为继续开发切换 SSH。
+
+### 为什么功能开发要开分支？
+
+分支可理解为指向某次提交、会随新提交移动的名字，不是把项目完整复制成另一份。功能分支让开发中的提交在合并之前不改变 main 的提交历史。main 保持经过验证的版本，需要依靠实际检查与合并规则，并非分支名称自动保证。
+
+分支可用于隔离未完成的功能、独立试验不同方案、分别评审不同任务，以及让团队并行开发。分支不会自动发现 bug、避免所有合并冲突，也不会隔离数据库或 Docker 环境。未提交修改可能随分支切换带过去或阻止切换，切换前应先检查状态。
+
+正确区分：push 是把提交传到远程对应分支，merge 是整合分支历史。新功能可以在未完成时持续推送到远程功能分支备份，验证后再合并到 main，不需要等做完才第一次推送。
+
+后续功能采用轻量流程：原型确认 → 检查并整理工作区 → 从最新 main 创建 feature 分支 → 实现、学习、提交与推送 → 验证和查看差异 → 提交 Pull Request（PR，申请将功能分支合入 main） → 合并 → 本地更新 main。
+
+示例命令仅用于理解，本轮不要求执行；实际操作前先处理已有文档修改：
+
+```powershell
+git switch main
+git pull --ff-only
+git switch -c feature/lab-list
+# 功能实现后，暂存指定文件并提交
+git push -u origin feature/lab-list
+```
+
+之后在 GitHub 发起 feature/lab-list → main 的 PR，检查并合并，最后本地执行 git switch main 与 git pull --ff-only。PR 合并前可按原型确认范围开展开发；合并步骤由教学实际进度推进。本轮仅解释，没有创建分支、SSH 密钥或修改远程配置。
+
+参考：
+
+- https://docs.github.com/en/authentication/connecting-to-github-with-ssh/about-ssh
+- https://docs.github.com/en/get-started/git-basics/about-remote-repositories
+- https://docs.github.com/en/get-started/using-github/github-flow
+
+## 用户已理解：分支隔离代码，数据库需要另行隔离
+
+用户已经能够用自己的话说明：新分支的提交和推送不会自动改变主分支代码；新分支运行程序后若修改了共享数据库，可能影响主分支代码的运行结果。此理解正确，已通过本轮口头理解检查。
+
+需要保留的准确表述：Git 分支管理代码提交历史，不自动管理外部 MySQL 中的数据或表结构。切回 main 不会自动恢复数据库。若功能分支删除实验室记录，main 运行时也可能查不到；若删除 main 仍依赖的字段，main 运行时可能报错，但其代码文件本身没有因此变化。
+
+推送功能分支与合并到 main 是不同操作。仅推送 feature 分支不会更新远程 main。切换前仍要检查未提交修改，因为工作区修改并不天然按分支隔离。
+
+后续在 MySQL 与 Docker 阶段实际学习独立开发数据库、环境配置、数据卷与数据库迁移。仅使用 Docker 不代表数据已隔离：两个容器连接同一数据库或复用同一数据卷，仍可能共享数据。
+
+当前状态：Git 基础理解可进入后续功能实践；共享资源隔离暂完成概念讲解，尚未进行 Docker / MySQL 实操。本轮仅更新知识文档，不创建功能分支或修改正式功能。
+
+参考文档：
+
+- https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository
+- https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github
