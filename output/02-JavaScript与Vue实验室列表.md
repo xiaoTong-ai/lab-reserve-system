@@ -574,3 +574,65 @@ git push
 提交包含当时暂存的文档版本；之后继续追加验收或学习内容仍会产生新的工作区修改，是正常现象，不需要为追求每轮状态为空而反复提交无实质变化的内容。
 
 资料提交与推送完成后，学习在 GitHub 创建 PR：base 应为 main，compare 应为 feature/lab-list；先检查差异再提交 PR。当前尚未创建或合并 PR，资料提交编号等待用户反馈。
+
+## 学习资料已同步，开始创建 PR
+
+已检查资料提交 `f16a14e 补充Git与Vue阶段学习记录及列表原型` 位于 feature/lab-list 顶端，上游 origin/feature/lab-list 没有显示领先或落后；检查时工作区只剩未跟踪的 .vscode。本节新增讲解在该提交之后补充，需要后续正常提交保存，不属于已经推送的文档版本。
+
+PR（Pull Request）是 GitHub 上提出并检查合并的工作记录，不是 git pull 命令。创建 PR 不会自动合并 main，也不会把浏览器上的操作自动同步到本地代码。
+
+创建入口：https://github.com/xiaoTong-ai/lab-reserve-system/pull/new/feature/lab-list 。确认 base: main，compare: feature/lab-list，表示将功能分支改动合入主分支。若方向相反，不继续提交。
+
+本阶段 PR 标题建议：实现实验室列表搜索筛选与详情。
+
+描述建议：
+
+```markdown
+新增 /labs 页面，展示实验室列表，支持按名称或位置搜索、仅看开放资源，以及查看详情和维护 / 停用原因。原整体 Demo 保留在 /。
+
+同步已确认的列表原型与阶段学习记录。
+
+验证：npm run build 通过；已手动体验搜索、组合筛选、空结果恢复和详情流程。详情各关闭方式仍可在合并前再检查。
+```
+
+不要把体验反馈写成自动化全量测试通过。创建前在页面下方查看提交与文件差异，确认包含两次提交 3cbd3f7 和 f16a14e 的预期改动，不混入密钥、node_modules 或个人编辑器配置。若显示冲突，先分析，不强制合并。
+
+点击 Create pull request 后，页面通常变为 /pull/编号，状态为 Open，此时仅表示请求已创建。等待用户给出 PR 链接，再核对 Files changed、Checks 和合并状态，逐步教授合并。当前未替用户创建或合并 PR。
+
+参考：https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request 。
+
+## PR #1 已创建：检查与合并教学
+
+用户提供 PR：https://github.com/xiaoTong-ai/lab-reserve-system/pull/1 。已读取 GitHub 数据：状态 open、非草稿、尚未合并，base 为 main，head 为 feature/lab-list，head 提交为 f16a14e；当前 mergeable 为 true。包含两次提交和预期八个文件：五份功能源码、两份阶段文档、一份已确认原型。与本地源码及分支提交相符。
+
+检查 head 的 check-runs 返回 0 条，commit statuses 也为空。聚合 status 的 pending 在零条状态时不代表某项检查正在运行，不将其误报为“测试通过”或“测试失败”。当前验证依据仍是既有本地构建与用户手动体验。无合并冲突只说明 Git 能整合文本历史，不保证没有业务 bug。
+
+### 教用户查看 PR
+
+- Conversation：本次修改说明、讨论与合并区域。
+- Commits：查看功能与资料两次提交。
+- Files changed：核对文件范围与具体行差异，特别是旧 Demo 迁移、新 /labs 路由、筛选和详情逻辑。
+- Checks：自动化检查；未配置时没有检查，不等于通过。
+
+### 合并前先保存新增笔记
+
+当前本地 output/02-JavaScript与Vue实验室列表.md 有后续教学更新。先明确暂存它，再检查、提交、推送到同一功能分支：
+
+```powershell
+git add "output/02-JavaScript与Vue实验室列表.md"
+git diff --cached --stat
+git commit -m "记录列表验收与PR合并学习过程"
+git push
+```
+
+推送后已有 PR 会自动加入这个分支的新提交，无需另开 PR。根目录 .vscode 仍不混入。若暂存区出现其他内容先检查，不直接提交。避免带着这些未提交笔记切回 main 并拉取，引起覆盖冲突。
+
+### 本次合并方式与预期
+
+本阶段建议选择 Create a merge commit（页面通常显示 Merge pull request），保留功能与资料的原提交，另新增一条合并提交，便于初学者观察分支汇合。Squash and merge 会将修改压成一条，Rebase and merge 会以另一种方式重放提交，本轮不展开这些方式。
+
+用户确认 Files changed 与合并区域无新的阻碍后，亲手点击 Merge pull request，再点击 Confirm merge。完成后状态应显示 Merged。此次更新的是 GitHub 上 main，本地 main 不会自动更新。
+
+本轮不要求删除任何分支。等待用户报告合并结果后再检查 Git 状态，教授切回 main 与 git pull --ff-only。若网页出现新冲突或失败检查，先阅读提示，不绕过规则、不强制推送。助手本轮只读取与记录，不创建远程评论或执行合并。
+
+参考：https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request 。
