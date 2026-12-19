@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import router from './router'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
@@ -26,7 +27,7 @@ import '@/assets/css/global.css'
 
 const app = createApp(App)
 
-// 此原型使用本地页面状态切换；正式业务开发时再接入路由。
+app.use(router)
 app.use(ElementPlus, {
   locale: zhCn
 })
