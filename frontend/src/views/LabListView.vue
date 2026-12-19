@@ -1,45 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { fetchLabs } from '../api/labs'
 
-// 第二步：用数组存放多间实验室，每个元素都是一个对象。
-// status 的可选值：open、maintenance、disabled。
-const labs = [
-  {
-    id: 1,
-    name: '智能计算实验室',
-    location: '科技楼 A301',
-    capacity: 40,
-    status: 'open',
-    description: '面向机器学习、算法研究与课程实验，配备高性能工作站和协作讨论区域。'
-  },
-  {
-    id: 2,
-    name: '电子创新实验室',
-    location: '科技楼 B205',
-    capacity: 28,
-    status: 'open',
-    description: '从电路原型到嵌入式开发，为电子设计与创新实践提供完整实验环境。'
-  },
-  {
-    id: 3,
-    name: '精密测量实验室',
-    location: '实验楼 C102',
-    capacity: 16,
-    status: 'maintenance',
-    unavailableReason: '仪器校准与环境维护，恢复时间待定。',
-    description: '提供精密测量与光学实验条件，目前正在进行仪器校准与环境维护。'
-  },
-  {
-    id: 4,
-    name: '综合实践实验室',
-    location: '实验楼 D201',
-    capacity: 20,
-    status: 'disabled',
-    unavailableReason: '场地调整，重新开放时间待定。',
-    description: '因场地调整暂停使用，重新开放时间待定。'
-  }
-]
+// 数据不再写在页面里：先显示加载状态，再接收后端返回的数组。
+const labs = ref([])
+const loading = ref(true)
+const loadError = ref('')
 
 // 代码中的状态标识，与用户看到的中文名称分别维护。
 const statusLabels = {
@@ -56,7 +23,7 @@ const openOnly = ref(false)
 const filteredLabs = computed(() => {
   const searchText = keyword.value.trim().toLowerCase()
 
-  return labs.filter((lab) => {
+  return labs.value.filter((lab) => {
     const nameMatches = lab.name.toLowerCase().includes(searchText)
     const locationMatches = lab.location.toLowerCase().includes(searchText)
     const keywordMatches = nameMatches || locationMatches
@@ -80,6 +47,28 @@ function showDetails(lab) {
 function closeDetails() {
   selectedLab.value = null
 }
+
+async function loadLabs() {
+  loading.value = true
+  loadError.value = ''
+  selectedLab.value = null
+
+  try {
+    const data = await fetchLabs()
+    if (!Array.isArray(data)) {
+      throw new Error('实验室接口没有返回数组')
+    }
+    labs.value = data
+  } catch (error) {
+    labs.value = []
+    loadError.value = '实验室加载失败，请确认后端服务已启动后重试。'
+    console.error('获取实验室列表失败：', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadLabs)
 </script>
 
 <template>
@@ -93,7 +82,7 @@ function closeDetails() {
       <h1>探索实验室</h1>
       <p class="lab-page-description">了解实验空间，找到适合你研究与实践的地方。</p>
 
-      <div class="lab-search-toolbar">
+      <div v-if="!loading && !loadError && labs.length > 0" class="lab-search-toolbar">
         <label class="lab-search-label" for="lab-search">搜索实验室</label>
         <input
           id="lab-search"
@@ -109,28 +98,44 @@ function closeDetails() {
         <button v-if="keyword" class="lab-clear-button" @click="keyword = ''">清除搜索</button>
       </div>
 
-      <p class="lab-result-count" role="status">共 {{ filteredLabs.length }} 间实验室</p>
-      <div v-if="filteredLabs.length > 0" class="lab-grid">
-        <article v-for="lab in filteredLabs" :key="lab.id" class="lab-item">
-          <div class="lab-item-illustration" aria-hidden="true">▦</div>
-          <div class="lab-item-content">
-            <div class="lab-item-heading">
-              <h2>{{ lab.name }}</h2>
-              <span class="lab-item-status">{{ statusLabels[lab.status] }}</span>
-            </div>
-            <p class="lab-item-meta">{{ lab.location }} / {{ lab.capacity }} 人</p>
-            <p class="lab-item-description">{{ lab.description }}</p>
-            <div class="lab-item-actions">
-              <button class="lab-clear-button" @click="showDetails(lab)">查看详情</button>
-            </div>
-          </div>
-        </article>
+      <div v-if="loading" class="lab-empty-state" role="status" aria-live="polite">
+        <h2>正在加载实验室</h2>
+        <p>请稍候，正在获取实验室信息。</p>
       </div>
-      <div v-else class="lab-empty-state">
-        <h2>没有找到匹配的实验室</h2>
-        <p>试试其他名称或位置，或清除全部筛选查看所有实验室。</p>
-        <button class="lab-clear-button" @click="resetFilters">清除筛选</button>
+      <div v-else-if="loadError" class="lab-empty-state" role="alert">
+        <h2>实验室加载失败</h2>
+        <p>{{ loadError }}</p>
+        <button class="lab-clear-button" @click="loadLabs">重新加载</button>
       </div>
+      <div v-else-if="labs.length === 0" class="lab-empty-state">
+        <h2>暂无实验室</h2>
+        <p>当前暂时没有实验室数据，可以稍后重新加载。</p>
+        <button class="lab-clear-button" @click="loadLabs">重新加载</button>
+      </div>
+      <template v-else>
+        <p class="lab-result-count" role="status">共 {{ filteredLabs.length }} 间实验室</p>
+        <div v-if="filteredLabs.length > 0" class="lab-grid">
+          <article v-for="lab in filteredLabs" :key="lab.id" class="lab-item">
+            <div class="lab-item-illustration" aria-hidden="true">▦</div>
+            <div class="lab-item-content">
+              <div class="lab-item-heading">
+                <h2>{{ lab.name }}</h2>
+                <span class="lab-item-status">{{ statusLabels[lab.status] }}</span>
+              </div>
+              <p class="lab-item-meta">{{ lab.location }} / {{ lab.capacity }} 人</p>
+              <p class="lab-item-description">{{ lab.description }}</p>
+              <div class="lab-item-actions">
+                <button class="lab-clear-button" @click="showDetails(lab)">查看详情</button>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div v-else class="lab-empty-state">
+          <h2>没有找到匹配的实验室</h2>
+          <p>试试其他名称或位置，或清除全部筛选查看所有实验室。</p>
+          <button class="lab-clear-button" @click="resetFilters">清除筛选</button>
+        </div>
+      </template>
     </section>
 
     <el-dialog
