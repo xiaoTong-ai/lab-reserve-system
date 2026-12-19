@@ -397,6 +397,50 @@ git push -u origin feature/lab-list
 
 当前状态：Git 基础理解可进入后续功能实践；共享资源隔离暂完成概念讲解，尚未进行 Docker / MySQL 实操。本轮仅更新知识文档，不创建功能分支或修改正式功能。
 
+## 功能开发中的 Git 实践闭环
+
+阶段 02 已实际完成 feature/lab-list 开发、提交、推送与 PR #1 合并，用户随后将本地 main 同步到 cf80fd8，HEAD -> main 与 origin/main 指向同一提交。具体提交与验收过程见 02-JavaScript与Vue实验室列表.md。
+
+已实践的新知识：git switch main 切到本地主分支；git pull --ff-only origin main 获取远程更新，并只允许快进更新，若历史分叉则停止。GitHub 合并不会自动改变本地代码，必须同步。git log --oneline --graph 以图形显示分支汇合，合并后功能分支仍可保留，不需要再次合并或立即删除。
+
+## 再理解 PR，以及如何贡献开源项目
+
+用户完成了 PR 实操，但仍不理解 PR 概念，提出“开源贡献就是给别人的项目提 PR，具体是什么意思、怎么做”。本节补充概念，不将操作成功等同于概念完全掌握；本轮不向任何第三方发送 PR。
+
+### PR 是什么？
+
+PR（Pull Request）是平台上提议将某个来源分支的修改合入目标分支的协作记录，包含修改说明、提交、文件差异、评论、评审与检查。直观说法：“我做了这些修改，请检查，合适的话将它们合入你的目标分支。”
+
+PR 不是 git pull 命令，也不是 push 的别名。commit 保存本地版本，push 上传分支提交，PR 提出合并并支持讨论，merge 才实际整合到目标分支。PR 可以针对自己的仓库，也可以跨 Fork 向别人仓库提出；目标不一定是 main，遵循项目约定。
+
+本项目 PR #1 来源 feature/lab-list、目标 main，由同一个用户提出并合并。团队项目中常由别人评审；开源项目通常由维护者决定是否接受。提出 PR 不会自动改变目标分支，可能需要修改、等待或被关闭；关闭不一定意味着已合并，要看具体状态。
+
+### 开源贡献与 Fork
+
+开源贡献可包括文档修正、复现问题、测试、代码修复和新功能，并非只有 PR。提 PR 是提交可合并修改的一种常见方式。开始前阅读 README、CONTRIBUTING（若存在）及相关 Issue；较大改动先与维护者讨论，避免重复劳动。
+
+没有原仓库写权限时，常用 Fork：在 GitHub 自己账号下创建与原项目关联的派生仓库。Fork 是 GitHub 上的仓库，clone 是将远程仓库下载到本地，两者不同。不会因为 Fork 就获得修改原项目的权限。
+
+常见流程：
+
+1. 在原项目页面点击 Fork，创建自己账号下的派生仓库。
+2. clone 自己的 Fork 到独立本地目录，不在当前实验室系统目录内混建。
+3. 创建 fix/xxx 或 feature/xxx 分支，作有实际价值且范围明确的修改。
+4. 按项目要求验证，暂存指定文件、commit，然后 push 到自己的 Fork 功能分支。
+5. 在 GitHub 创建跨仓库 PR：base repository 选原项目，base branch 按项目约定；head repository 选自己的 Fork，compare 选本次功能分支。
+6. 写明解决的问题、修改内容与验证方式，关联已有 Issue（若相关），按项目模板填写。
+7. 维护者评审后可能要求修改；继续在同一个来源分支提交推送，原 PR 自动更新。
+8. 维护者决定是否合并，不擅自代表其承诺接受或合并。
+
+origin 在此通常指向自己的 Fork。需要同步原项目时，可另外配置 upstream 指向原仓库，这两个名称都是别名。同步策略在实际贡献时再学习，本轮不更改实验室项目的 origin。
+
+示意：原作者/project → Fork 到自己/project → 本地分支修改 → push 自己/project:fix/xxx → PR 到原作者/project 的目标分支。
+
+参考：
+
+- https://docs.github.com/en/pull-requests/reference/pull-requests
+- https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project
+
 参考文档：
 
 - https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository
